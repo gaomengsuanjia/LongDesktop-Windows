@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>能力自检 · 桌面夹子 原型</title>
+<style>
+:root{
+  --desk-a:#eef2f8; --desk-b:#dfe7f2;
+  --window:rgba(252,252,253,.82); --window-stroke:rgba(0,0,0,.09);
+  --card:rgba(255,255,255,.62); --card-solid:#ffffff; --card-stroke:rgba(0,0,0,.07);
+  --text:#1b1b1f; --sub:#5e5e66; --faint:#8a8a92;
+  --accent:#0067c0; --accent-soft:rgba(0,103,192,.09);
+  --line:rgba(0,0,0,.07);
+  --ok:#0f7b3f; --ok-bg:#e6f4ea; --warn:#9a5b00; --warn-bg:#fff3df; --danger:#c42b1c; --danger-bg:#fdeceb;
+  --code-bg:rgba(0,0,0,.035);
+  --shadow:0 18px 50px rgba(20,30,50,.16), 0 2px 8px rgba(20,30,50,.08);
+}
+[data-theme="dark"]{
+  --desk-a:#1b2029; --desk-b:#10141a;
+  --window:rgba(38,40,46,.84); --window-stroke:rgba(255,255,255,.09);
+  --card:rgba(255,255,255,.055); --card-solid:#2c2e35; --card-stroke:rgba(255,255,255,.08);
+  --text:#f4f4f6; --sub:#bcbcc6; --faint:#8e8e98;
+  --accent:#60cdff; --accent-soft:rgba(96,205,255,.12);
+  --line:rgba(255,255,255,.08);
+  --ok:#6ccb97; --ok-bg:rgba(108,203,151,.12); --warn:#f0b45e; --warn-bg:rgba(240,180,94,.12); --danger:#ff8a80; --danger-bg:rgba(255,138,128,.12);
+  --code-bg:rgba(255,255,255,.045);
+  --shadow:0 18px 50px rgba(0,0,0,.42), 0 2px 8px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; padding:34px 20px; min-height:100vh;
+  font-family:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;
+  font-size:14px; color:var(--text); line-height:1.6;
+  background:linear-gradient(135deg,var(--desk-a),var(--desk-b));
+  -webkit-font-smoothing:antialiased;
+}
+.win{
+  max-width:1000px; margin:0 auto; overflow:hidden;
+  background:var(--window); border:1px solid var(--window-stroke); border-radius:12px;
+  box-shadow:var(--shadow); backdrop-filter:blur(40px) saturate(1.5);
+}
+.titlebar{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 18px;border-bottom:1px solid var(--line)}
+.mark{width:16px;height:16px;border-radius:4px;background:var(--accent);display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px;padding:3px}
+.mark i{background:rgba(255,255,255,.9);border-radius:1px}
+.titlebar b{font-weight:600;font-size:13px;letter-spacing:.1px}
+.titlebar .sep{color:var(--faint);font-size:12px}
+.titlebar .sp{flex:1}
+.wbtn{width:34px;height:30px;border:0;background:transparent;color:var(--sub);border-radius:5px;cursor:default;font-size:13px;display:grid;place-items:center}
+.wbtn:hover{background:var(--accent-soft)}
+.wbtn.close:hover{background:var(--danger-bg);color:var(--danger)}
+.body{padding:24px 28px 22px}
+.head{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.head h1{font-size:22px;font-weight:600;margin:0 0 4px}
+.head p{margin:0;color:var(--sub);font-size:13px;max-width:560px}
+.head .sp{flex:1}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--sub);font:inherit;font-size:12.5px;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--card-solid);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.10);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:12.5px;padding:8px 13px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.stamp{margin-left:auto;color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}
+h2{font-size:14px;font-weight:600;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 small{font-weight:400;font-size:12px;color:var(--faint)}
+.sec{margin-bottom:24px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{background:var(--card);border:1px solid var(--card-stroke);border-radius:8px;padding:11px 13px;min-width:0}
+.metric .k{font-size:11.5px;color:var(--sub);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric .v{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tbl{background:var(--card);border:1px solid var(--card-stroke);border-radius:8px;overflow:hidden}
+.row{display:grid;grid-template-columns:1.15fr 1.25fr 92px 2.1fr;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.row:last-child{border-bottom:0}
+.row.th{background:var(--code-bg);color:var(--sub);font-size:11.5px;padding-top:8px;padding-bottom:8px;font-weight:600}
+.row:not(.th):hover{background:var(--accent-soft)}
+.row .cap{font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
+.row .cap i{width:7px;height:7px;border-radius:50%;flex:none}
+.row .val{font-variant-numeric:tabular-nums;min-width:0}
+.row .note{color:var(--sub);font-size:12.5px;min-width:0}
+.badge{display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:12px;width:fit-content}
+.b-ok{color:var(--ok);background:var(--ok-bg)}
+.b-warn{color:var(--warn);background:var(--warn-bg)}
+.b-danger{color:var(--danger);background:var(--danger-bg)}
+.notes{display:flex;flex-direction:column;gap:8px}
+.note-item{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 13px;font-size:12.5px}
+.note-item.ok{background:var(--ok-bg);color:var(--ok)}
+.note-item.danger{background:var(--danger-bg);color:var(--danger)}
+.note-item i{width:7px;height:7px;border-radius:2px;background:currentColor;flex:none;margin-top:7px}
+.note-item span{color:var(--text)}
+.report{position:relative;background:var(--code-bg);border:1px solid var(--card-stroke);border-radius:8px;padding:14px 16px}
+.report pre{margin:0;font-family:"Cascadia Mono","Consolas","Microsoft YaHei UI",monospace;font-size:12px;line-height:1.7;color:var(--sub);white-space:pre-wrap;word-break:break-word;max-height:250px;overflow:auto}
+.copy2{position:absolute;right:10px;top:10px;font-size:11.5px;padding:5px 10px;background:var(--card-solid)}
+.foot{display:flex;gap:16px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:16px;color:var(--faint);font-size:12px}
+.foot .sp{flex:1}
+.toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,12px);background:var(--card-solid);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:8px;padding:9px 16px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.wrap{position:relative}
+@media(max-width:820px){
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row{grid-template-columns:1fr 1fr 80px;gap:8px}
+  .row .note{grid-column:1/-1}
+  .body{padding:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="win">
+  <div class="titlebar">
+    <div class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <b>桌面夹子</b><span class="sep">/</span><span style="font-size:12.5px;color:var(--sub)">能力自检</span>
+    <span class="sp"></span>
+    <button class="wbtn" id="themeBtn" title="切换深浅色">◐</button>
+    <div class="wbtn">─</div><div class="wbtn">□</div><div class="wbtn close">×</div>
+  </div>
+  <div class="body">
+    <div class="head">
+      <div>
+        <h1>能力自检</h1>
+        <p>显示当前系统探测到的能力档位与降级原因。报告在本地生成，不含任何个人信息，可直接粘贴到 GitHub issue。</p>
+      </div>
+      <span class="sp"></span>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg" id="seg">
+        <button data-p="win11" class="on">Win11 完整档</button>
+        <button data-p="win10">Win10 降级档</button>
+        <button data-p="restricted">受限环境</button>
+      </div>
+      <button class="btn" id="probeBtn"><span class="dot"></span>重新探测</button>
+      <button class="btn primary" id="copyBtn">复制诊断信息</button>
+      <span class="stamp" id="stamp"></span>
+    </div>
+
+    <div class="sec">
+      <h2>系统环境 <small>探测一次，运行时变化会重探测</small></h2>
+      <div class="metrics" id="metrics"></div>
+    </div>
+
+    <div class="sec">
+      <h2>能力矩阵 <small>四个能力接口 · 探测失败一律降级而非崩溃</small></h2>
+      <div class="tbl" id="tbl"></div>
+    </div>
+
+    <div class="sec">
+      <h2>当前降级说明</h2>
+      <div class="notes" id="notes"></div>
+    </div>
+
+    <div class="sec">
+      <h2>诊断报告 <small>复制后粘贴到 issue</small></h2>
+      <div class="report">
+        <button class="btn copy2" id="copyBtn2">复制</button>
+        <pre id="report"></pre>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>v0.1.0 · 原型</span>
+      <span>零遥测 · 零网络请求 · 本地生成</span>
+      <span class="sp"></span>
+      <span>单一二进制 · 运行时能力分级</span>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+var P={
+ win11:{
+  label:"Windows 11 完整档",
+  env:[["操作系统","Windows 11 专业版 25H2"],["内部版本","26200"],["架构","x64 原生"],["DPI 缩放","125%"],
+       ["显示器","2 台 · 主 2560×1440"],["工作区","2560×1392"],["透明效果","开"],["主题","浅色 · 动效开"]],
+  caps:[
+   ["IBackdrop 材质","系统 Acrylic","ok","DWMSBT_TRANSIENTWINDOW，由 DWM 承担"],
+   ["IWindowShape 圆角","DWM 圆角","ok","DWMWA_WINDOW_CORNER_PREFERENCE"],
+   ["IThemeProvider 主题","Segoe UI Variable","ok","跟随深色/浅色与 AccentColor"],
+   ["IDesktopProbe 监听","完整合并","ok","Progman → WorkerW → SysListView32"],
+   ["跨进程只读","正常","ok","VirtualAllocEx / ReadProcessMemory"],
+   ["WH_MOUSE_LL 钩子","已挂载","ok","回调极简，工作异步投递"],
+   ["动画档位","160 / 120 ms","ok","DirectComposition，GPU 合成"],
+   ["图标缓存","版本号即时刷新","ok","SHChangeNotify 正常"],
+   ["安全策略","无限制","ok","未检测到 AppLocker / SAC 拦截"]
+  ],
+  notes:[["ok","当前无降级：全部能力处于完整档。"]]
+ },
+ win10:{
+  label:"Windows 10 降级档",
+  env:[["操作系统","Windows 10 专业版 22H2"],["内部版本","19045"],["架构","x64 原生"],["DPI 缩放","100%"],
+       ["显示器","1 台 · 1920×1080"],["工作区","1920×1040"],["透明效果","开"],["主题","深色 · 动效开"]],
+  caps:[
+   ["IBackdrop 材质","alpha 半透明纯色","warn","Win10 无官方 backdrop API，不使用未文档化 SWCA"],
+   ["IWindowShape 圆角","D2D 自绘圆角","warn","DWMWA_WINDOW_CORNER_PREFERENCE 仅 Win11"],
+   ["IThemeProvider 主题","Segoe UI 回退","warn","系统自动回退，微软官方最佳实践"],
+   ["IDesktopProbe 监听","完整合并","ok","旧版 ListView 层级，跨进程只读正常"],
+   ["跨进程只读","正常","ok","VirtualAllocEx / ReadProcessMemory"],
+   ["WH_MOUSE_LL 钩子","已挂载","ok","回调极简，工作异步投递"],
+   ["动画档位","160 / 120 ms","ok","DirectComposition，GPU 合成"],
+   ["图标缓存","版本号即时刷新","ok","SHChangeNotify 正常"],
+   ["安全策略","无限制","ok","未检测到 AppLocker / SAC 拦截"]
+  ],
+  notes:[
+   ["warn","材质降级：<span>系统 Acrylic → alpha 半透明纯色底板（不模糊），Win10 22621 以下无官方 API。</span>"],
+   ["warn","圆角降级：<span>DWM 圆角 → D2D 位图 alpha 自绘。</span>"],
+   ["warn","字体降级：<span>Segoe UI Variable → Segoe UI 系统回退。</span>"],
+   ["ok","布局与交互完全一致：<span>居中 3/5 · 5×4 网格 · 160/120ms 动画 · 同一二进制。</span>"]
+  ]
+ },
+ restricted:{
+  label:"受限环境（企业受管 / 高对比度）",
+  env:[["操作系统","Windows 11 企业版 24H2"],["内部版本","26100"],["架构","x64 原生"],["DPI 缩放","150%"],
+       ["显示器","1 台 · 1920×1200"],["工作区","1920×1152"],["透明效果","关"],["主题","高对比度 · 动效关"]],
+  caps:[
+   ["IBackdrop 材质","不透明系统色","warn","透明效果关闭 / 高对比度模式"],
+   ["IWindowShape 圆角","直角","warn","高对比度下不做自绘圆角"],
+   ["IThemeProvider 主题","高对比度系统色","warn","全部色值取自系统"],
+   ["IDesktopProbe 监听","只读模式","danger","跨进程读取被安全策略拒绝，不拦截拖放"],
+   ["跨进程只读","被拒绝","danger","Defender ASR / AppLocker 命中"],
+   ["WH_MOUSE_LL 钩子","已挂载（仅点击展开）","ok","合并判定暂不可用"],
+   ["动画档位","瞬时显示","warn","系统动效开关关闭"],
+   ["图标缓存","降频刷新","warn","避免频繁 shell 通知"],
+   ["安全策略","受管限制","danger","需 IT 管理员放行"]
+  ],
+  notes:[
+   ["danger","监听降级：<span>跨进程读取被安全策略拒绝 → 只读模式，完全不拦截拖放；单击展开仍可用。</span>"],
+   ["warn","视觉降级：<span>不透明系统色 + 直角 + 高对比度系统色 + 瞬时显示。</span>"],
+   ["ok","不会崩溃或抢焦点：<span>所有适配层失败均为降级路径。</span>"]
+  ]
+ }
+};
+var cur="win11", stamp=new Date();
+function fmt(d){return d.toLocaleString("zh-CN",{hour12:false}).replace(/\//g,"-")}
+function badge(s){var t=s==="ok"?"完整":s==="warn"?"降级":"不可用";return '<span class="badge b-'+s+'">'+t+'</span>'}
+function dot(s){var c=s==="ok"?"var(--ok)":s==="warn"?"var(--warn)":"var(--danger)";return '<i style="background:'+c+'"></i>'}
+function render(){
+ var p=P[cur];
+ document.getElementById("stamp").textContent="探测时间 "+fmt(stamp);
+ document.getElementById("metrics").innerHTML=p.env.map(function(e){return '<div class="metric"><div class="k">'+e[0]+'</div><div class="v">'+e[1]+'</div></div>'}).join("");
+ var h='<div class="row th"><div>能力接口</div><div>当前档位</div><div>状态</div><div>说明</div></div>';
+ p.caps.forEach(function(c){h+='<div class="row"><div class="cap">'+dot(c[2])+c[0]+'</div><div class="val">'+c[1]+'</div><div>'+badge(c[2])+'</div><div class="note">'+c[3]+'</div></div>'});
+ document.getElementById("tbl").innerHTML=h;
+ document.getElementById("notes").innerHTML=p.notes.map(function(n){return '<div class="note-item '+(n[0]==="ok"?"ok":n[0]==="danger"?"danger":"")+'"><i></i><div>'+n[1]+'</div></div>'}).join("");
+ var r=["# 桌面夹子 · 能力自检","generated: "+fmt(stamp),"profile:  "+p.label,"version:   v0.1.0 (prototype)","","## 系统环境"];
+ p.env.forEach(function(e){r.push(pad(e[0])+e[1])});
+ r.push("","## 能力档位");
+ p.caps.forEach(function(c){r.push(pad(c[0])+c[1]+"  ["+(c[2]==="ok"?"完整":c[2]==="warn"?"降级":"不可用")+"]")});
+ r.push("","## 降级说明");
+ p.notes.forEach(function(n){r.push("- "+n[1].replace(/<span>/g,"").replace(/<\/span>/g,""))});
+ r.push("","隐私: 本地生成，零遥测，零网络请求，不含个人信息");
+ document.getElementById("report").textContent=r.join("\n");
+}
+function pad(s){var w=22;var n=0;for(var i=0;i<s.length;i++){n+=s.charCodeAt(i)>255?2:1}return s+" ".repeat(Math.max(1,w-n))}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},1600)}
+function copy(){
+ var txt=document.getElementById("report").textContent;
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("诊断信息已复制，可粘贴到 issue")},function(){fallback(txt)})}
+ else fallback(txt);
+}
+function fallback(txt){var a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("诊断信息已复制，可粘贴到 issue")}catch(e){toast("复制失败，请手动选择文本")}document.body.removeChild(a)}
+document.getElementById("seg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cur=b.dataset.p;stamp=new Date();Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){x.classList.toggle("on",x===b)});render();toast("已切换到 "+P[cur].label)});
+document.getElementById("probeBtn").addEventListener("click",function(){stamp=new Date();render();toast("重新探测完成")});
+document.getElementById("copyBtn").addEventListener("click",copy);
+document.getElementById("copyBtn2").addEventListener("click",copy);
+document.getElementById("themeBtn").addEventListener("click",function(){var d=document.documentElement.getAttribute("data-theme")==="dark";document.documentElement.setAttribute("data-theme",d?"light":"dark");toast(d?"浅色主题":"深色主题")});
+if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.setAttribute("data-theme","dark");
+render();
+</script>
+</body>
+</html>
